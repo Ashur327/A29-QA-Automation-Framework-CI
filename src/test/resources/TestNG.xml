@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
-
 <suite name="TestNGSuite">
-
-    <parameter name="baseUrl" value="https://qa.koel.app/"/>
     <parameter name="browser" value="chrome"/>
-    <parameter name="cloudUserName" value=""/>
-    <parameter name="cloudAccessKey" value=""/>
+    <parameter name="where" value="local"/>
+    <parameter name="env" value="qa"/>
+    <parameter name="suite" value="smoke"/>
 
     <test name="LoginTest">
         <classes>
@@ -19,5 +17,4 @@
             <class name="PlaylistTests"/>
         </classes>
     </test>
-
 </suite>

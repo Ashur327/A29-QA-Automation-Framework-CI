@@ -1,52 +1,40 @@
 package pages;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
 
-public class LoginPage extends BasePage{
+public class LoginPage extends BasePage {
 
-    @FindBy(css="[type='email']")
-    WebElement emailField;
+    private By emailField = By.id("email");
+    private By passwordField = By.id("password");
+    private By submitButton = By.id("login");
+    private By errorMessage = By.id("error");
 
-    @FindBy(css="[type='password']")
-    WebElement passwordField;
-
-    @FindBy(css="[type='submit']")
-    WebElement submitButton;
-
-    @FindBy(css="[data-testid='login-form']")
-    WebElement loginForm;
-
-    public LoginPage(WebDriver givenDriver){
-        super(givenDriver);
+    public LoginPage(WebDriver driver) {
+        super(driver);
     }
 
-    public HomePage submit() throws InterruptedException {
-        submitButton.click();
-        Thread.sleep(1000); // to generate the video
+    public LoginPage enterEmail(String email) {
+        driver.findElement(emailField).sendKeys(email);
+        return this;
+    }
+
+    public LoginPage enterPassword(String password) {
+        driver.findElement(passwordField).sendKeys(password);
+        return this;
+    }
+
+    public HomePage submit() {
+        driver.findElement(submitButton).click();
         return new HomePage(driver);
     }
 
-    public LoginPage enterEmail(String email) throws InterruptedException {
-        emailField.sendKeys(email);
-        Thread.sleep(1000); // to generate the video
-        return this;
-    }
-
-    public LoginPage enterPassword(String password) throws InterruptedException {
-        passwordField.sendKeys(password);
-        Thread.sleep(1000); // to generate the video
-        return this;
-    }
-
-    public HomePage login() throws InterruptedException {
-        enterEmail("demo@class.com");
-        enterPassword("te$t$tudent");
-        return submit();
-    }
-
     public boolean isErrorShown() {
-        return loginForm.getAttribute("class").equals("error");
+        return !driver.findElements(errorMessage).isEmpty();
+    }
+
+    public WebElement getErrorElement() {
+        return driver.findElement(errorMessage);
     }
 }

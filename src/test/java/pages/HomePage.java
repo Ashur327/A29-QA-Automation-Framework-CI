@@ -1,46 +1,44 @@
 package pages;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.FindBys;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
-import java.util.List;
 
-public class HomePage extends BasePage{
+public class HomePage extends BasePage {
 
-    @FindBy(css = "[data-testid='sidebar-create-playlist-btn']")
-    WebElement createPlaylistButton;
+    private By createPlaylistButton = By.id("createPlaylist");
+    private By playlistItems = By.cssSelector(".playlist-item");
 
-    @FindBy(css = "[data-testid='playlist-context-menu-create-simple']")
-    WebElement newPlaylistOption;
+    private WebDriverWait wait;
 
-    @FindBy(css = "[name='name']")
-    WebElement playlistNameField;
-
-    @FindBys(
-            @FindBy(css = "#playlists a[href*='playlist']")
-    )
-    List<WebElement> playlists;
-
-    public HomePage(WebDriver sentDriver) {
-        super(sentDriver);
+    public HomePage(WebDriver driver) {
+        super(driver);
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    public void createPlaylist(String name) throws InterruptedException {
-        createPlaylistButton.click();
-        newPlaylistOption.click();
-        playlistNameField.sendKeys(name);
-        playlistNameField.sendKeys(Keys.RETURN);
-        new WebDriverWait(driver, Duration.ofSeconds(1)).until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("[name='name']")));
+    public WebElement getCreatePlaylistButton() {
+        return wait.until(ExpectedConditions.elementToBeClickable(createPlaylistButton));
     }
 
     public int getNumberOfPlaylist() {
-        return playlists.size();
+        return driver.findElements(playlistItems).size();
+    }
+
+    public void createPlaylist(String name) {
+        getCreatePlaylistButton().click();
+        WebElement nameInput = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("playlistName")));
+        nameInput.sendKeys(name);
+        WebElement submitBtn = driver.findElement(By.id("submitPlaylist"));
+        submitBtn.click();
+        // wait until new playlist appears
+        wait.until(d -> getNumberOfPlaylist() > 0);
+    }
+
+    public boolean isLoggedIn() {
+        return !driver.findElements(createPlaylistButton).isEmpty();
     }
 }
